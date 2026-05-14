@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maz Produce Corp — Place Order</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1a7a4a;
+    --green-light: #e8f5ee;
+    --green-mid: #2da05e;
+    --cream: #faf8f3;
+    --dark: #1c1c1a;
+    --muted: #6b6b62;
+    --border: #dddbd3;
+    --red: #c0392b;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    padding-bottom: 3rem;
+  }
+
+  header {
+    background: var(--green);
+    padding: 1.5rem 1.25rem 1.25rem;
+    text-align: center;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    margin-top: 1.5rem;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 5px;
+    margin-top: 12px;
+  }
+
+  label:first-child { margin-top: 0; }
+
+  input[type=text], input[type=number], textarea, select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, textarea:focus {
+    border-color: var(--green);
+    background: #fff;
+  }
+
+  textarea { min-height: 80px; resize: vertical; }
+
+  .items-header {
+    display: grid;
+    grid-template-columns: 1fr 70px 80px 32px;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .item-row {
+    display: grid;
+    grid-template-columns: 1fr 70px 80px 32px;
+    gap: 6px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+
+  .item-row input { margin: 0; }
+
+  .remove-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 32px;
+    height: 38px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .remove-btn:hover { border-color: var(--red); color: var(--red); background: #fdf0ef; }
+
+  .add-btn {
+    width: 100%;
+    background: none;
+    border: 1.5px dashed var(--border);
+    border-radius: 8px;
+    padding: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--green);
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: all 0.15s;
+  }
+
+  .add-btn:hover { background: var(--green-light); border-color: var(--green-mid); }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .submit-btn:hover { background: #155e38; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+  .success {
+    display: none;
+    background: var(--green-light);
+    border: 1px solid #8dd4ac;
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .success-icon { font-size: 36px; margin-bottom: 6px; }
+  .success h3 { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--green); margin-bottom: 4px; }
+  .success p { font-size: 14px; color: var(--muted); }
+
+  .error-msg {
+    display: none;
+    background: #fdf0ef;
+    border: 1px solid #f0b3ae;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--red);
+    margin-bottom: 1rem;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Maz Produce Corp</div>
+  <div class="logo-sub">Fresh Produce · Order Form</div>
+</header>
+
+<div class="container">
+
+  <div id="success-box" class="success">
+    <div class="success-icon">🥬</div>
+    <h3>Order received!</h3>
+    <p>We'll get everything we can on your next delivery.</p>
+    <button class="add-btn" style="margin-top:12px;" onclick="resetForm()">Place another order</button>
+  </div>
+
+  <div id="error-box" class="error-msg"></div>
+
+  <div id="form-area">
+    <div class="section-title">Your info</div>
+    <div class="card">
+      <label>Your name</label>
+      <input type="text" id="client-name" placeholder="e.g. Maria" />
+      <label>Restaurant name</label>
+      <input type="text" id="restaurant" placeholder="e.g. La Palapa Restaurant" />
+    </div>
+
+    <div class="section-title">Items needed</div>
+    <div class="card">
+      <div class="items-header">
+        <span>Item</span>
+        <span>Qty</span>
+        <span>Unit</span>
+        <span></span>
+      </div>
+      <div id="items-list"></div>
+      <button class="add-btn" onclick="addItem()">+ Add another item</button>
+    </div>
+
+    <div class="section-title">Notes</div>
+    <div class="card">
+      <textarea id="notes" placeholder="Any special requests, sizes, ripeness, brands, etc."></textarea>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitOrder()">Submit Order</button>
+  </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = 'https://ycvmaytaejwtjzfsdqdy.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_L1014KUKK6mooXB5Rg27BA_DLdLVKpv';
+
+let items = [];
+
+function addItem(name='', qty='', unit='') {
+  const id = Date.now() + Math.random();
+  items.push({ id, name, qty, unit });
+  renderItems();
+}
+
+function removeItem(id) {
+  items = items.filter(i => i.id !== id);
+  renderItems();
+}
+
+function updateItem(id, field, val) {
+  const item = items.find(i => i.id === id);
+  if (item) item[field] = val;
+}
+
+function renderItems() {
+  const list = document.getElementById('items-list');
+  list.innerHTML = '';
+  items.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <input type="text" placeholder="e.g. Tomatoes" value="${item.name}" oninput="updateItem(${item.id},'name',this.value)" />
+      <input type="number" placeholder="5" min="0" value="${item.qty}" oninput="updateItem(${item.id},'qty',this.value)" />
+      <input type="text" placeholder="lbs / cases" value="${item.unit}" oninput="updateItem(${item.id},'unit',this.value)" />
+      <button class="remove-btn" onclick="removeItem(${item.id})" aria-label="Remove">✕</button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+async function submitOrder() {
+  const name = document.getElementById('client-name').value.trim();
+  const restaurant = document.getElementById('restaurant').value.trim();
+  const notes = document.getElementById('notes').value.trim();
+  const validItems = items.filter(i => i.name.trim());
+  const errBox = document.getElementById('error-box');
+
+  errBox.style.display = 'none';
+
+  if (!name) { showError('Please enter your name.'); return; }
+  if (!restaurant) { showError('Please enter your restaurant name.'); return; }
+  if (!validItems.length) { showError('Please add at least one item.'); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Sending...';
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({
+        client_name: name,
+        restaurant,
+        items: validItems.map(i => ({ name: i.name.trim(), qty: i.qty, unit: i.unit.trim() })),
+        notes: notes || null
+      })
+    });
+
+    if (!res.ok) throw new Error('Failed to submit');
+
+    document.getElementById('form-area').style.display = 'none';
+    document.getElementById('success-box').style.display = 'block';
+
+  } catch(e) {
+    showError('Something went wrong. Please try again.');
+    btn.disabled = false;
+    btn.innerHTML = 'Submit Order';
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-box');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function resetForm() {
+  items = [];
+  renderItems();
+  document.getElementById('client-name').value = '';
+  document.getElementById('restaurant').value = '';
+  document.getElementById('notes').value = '';
+  document.getElementById('success-box').style.display = 'none';
+  document.getElementById('form-area').style.display = '';
+  document.getElementById('submit-btn').disabled = false;
+  document.getElementById('submit-btn').innerHTML = 'Submit Order';
+  addItem();
+}
+
+addItem();
+</script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maz Produce Corp — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1a7a4a;
+    --green-light: #e8f5ee;
+    --green-mid: #2da05e;
+    --cream: #faf8f3;
+    --dark: #1c1c1a;
+    --muted: #6b6b62;
+    --border: #dddbd3;
+    --red: #c0392b;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    padding-bottom: 3rem;
+  }
+
+  header {
+    background: var(--green);
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo { font-family: 'DM Serif Display', serif; font-size: 20px; color: #fff; }
+  .logo-sub { font-size: 10px; color: rgba(255,255,255,0.65); letter-spacing: 1.5px; text-transform: uppercase; }
+
+  .refresh-btn {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    color: #fff;
+    padding: 7px 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .refresh-btn:hover { background: rgba(255,255,255,0.25); }
+
+  .tabs {
+    display: flex;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 13px 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+    min-width: 0;
+  }
+
+  .tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+  .container { max-width: 540px; margin: 0 auto; padding: 1.25rem; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .stat {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--green); }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .clear-btn {
+    font-size: 11px;
+    color: var(--red);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .order-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .order-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .order-name { font-weight: 600; font-size: 15px; }
+  .order-restaurant { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .order-time { font-size: 11px; color: var(--muted); text-align: right; }
+
+  .order-items { border-top: 1px solid var(--border); padding-top: 10px; }
+
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    padding: 3px 0;
+  }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green-mid); flex-shrink: 0; }
+
+  .order-notes {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    padding: 8px 10px;
+    background: var(--cream);
+    border-radius: 6px;
+  }
+
+  .new-badge {
+    display: inline-block;
+    background: var(--amber-light);
+    color: var(--amber);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .shop-list { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+
+  .shop-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 1.25rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  .shop-item:last-child { border-bottom: none; }
+  .shop-item.done { background: var(--green-light); }
+
+  .shop-check {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--green-mid);
+    appearance: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    transition: background 0.15s;
+  }
+
+  .shop-check:checked { background: var(--green); border-color: var(--green); }
+  .shop-check:checked::after {
+    content: '';
+    position: absolute;
+    left: 5px; top: 2px;
+    width: 7px; height: 11px;
+    border: 2.5px solid #fff;
+    border-top: none; border-left: none;
+    transform: rotate(45deg);
+  }
+
+  .shop-name { flex: 1; font-size: 15px; font-weight: 500; transition: all 0.15s; }
+  .shop-name.checked { text-decoration: line-through; color: var(--muted); font-weight: 400; }
+  .shop-detail { font-size: 12px; color: var(--muted); text-align: right; line-height: 1.4; }
+
+  .empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .empty-icon { font-size: 40px; display: block; margin-bottom: 8px; }
+
+  .loading {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-bottom: 8px;
+    display: block;
+    margin: 0 auto 8px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #view-shoplist, #view-orders { display: none; }
+  #view-orders.active, #view-shoplist.active { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Maz Produce Corp</div>
+    <div class="logo-sub">Owner Dashboard</div>
+  </div>
+  <button class="refresh-btn" onclick="loadAll()">↻ Refresh</button>
+</header>
+
+<div class="tabs">
+  <button class="tab active" id="tab-orders" onclick="switchTab('orders')">📋 All Orders</button>
+  <button class="tab" id="tab-shoplist" onclick="switchTab('shoplist')">🛒 Shopping List</button>
+</div>
+
+<div class="container">
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="stat-orders">—</div><div class="stat-label">Orders</div></div>
+    <div class="stat"><div class="stat-num" id="stat-restaurants">—</div><div class="stat-label">Restaurants</div></div>
+    <div class="stat"><div class="stat-num" id="stat-items">—</div><div class="stat-label">Items</div></div>
+  </div>
+
+  <div id="view-orders" class="active">
+    <div class="section-title">
+      <span>Incoming orders</span>
+      <button class="clear-btn" onclick="clearAll()">Clear all</button>
+    </div>
+    <div id="orders-container"><div class="loading"><div class="spinner"></div>Loading orders...</div></div>
+  </div>
+
+  <div id="view-shoplist">
+    <div class="section-title">LA Market — what to buy</div>
+    <div id="shoplist-container"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://ycvmaytaejwtjzfsdqdy.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_L1014KUKK6mooXB5Rg27BA_DLdLVKpv';
+
+let allOrders = [];
+let checkStates = JSON.parse(localStorage.getItem('maz_checks') || '{}');
+const ONE_HOUR = 60 * 60 * 1000;
+
+function isNew(created_at) {
+  return Date.now() - new Date(created_at).getTime() < ONE_HOUR;
+}
+
+async function loadAll() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?order=created_at.desc`, {
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    if (!res.ok) throw new Error();
+    allOrders = await res.json();
+    renderStats();
+    renderOrders();
+    renderShopList();
+  } catch(e) {
+    document.getElementById('orders-container').innerHTML = '<div class="empty"><span class="empty-icon">⚠️</span>Could not load orders. Check connection.</div>';
+  }
+}
+
+function renderStats() {
+  document.getElementById('stat-orders').textContent = allOrders.length;
+  document.getElementById('stat-restaurants').textContent = new Set(allOrders.map(o => o.restaurant)).size;
+  document.getElementById('stat-items').textContent = allOrders.reduce((s, o) => s + (o.items || []).length, 0);
+}
+
+function renderOrders() {
+  const el = document.getElementById('orders-container');
+  if (!allOrders.length) {
+    el.innerHTML = '<div class="empty"><span class="empty-icon">📭</span>No orders yet. Share the order link with your clients!</div>';
+    return;
+  }
+  el.innerHTML = allOrders.map(o => {
+    const d = new Date(o.created_at);
+    const timeStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return `<div class="order-card">
+      <div class="order-head">
+        <div>
+          <div class="order-name">${o.client_name}${isNew(o.created_at) ? '<span class="new-badge">New</span>' : ''}</div>
+          <div class="order-restaurant">🏠 ${o.restaurant}</div>
+        </div>
+        <div class="order-time">${timeStr}</div>
+      </div>
+      <div class="order-items">
+        ${(o.items || []).map(i => `<div class="order-item"><div class="dot"></div>${i.name}${i.qty ? ' — ' + i.qty + (i.unit ? ' ' + i.unit : '') : ''}</div>`).join('')}
+        ${o.notes ? `<div class="order-notes">📝 ${o.notes}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderShopList() {
+  const el = document.getElementById('shoplist-container');
+  if (!allOrders.length) {
+    el.innerHTML = '<div class="empty"><span class="empty-icon">🛒</span>No orders yet — nothing to buy.</div>';
+    return;
+  }
+
+  const map = {};
+  allOrders.forEach(o => {
+    (o.items || []).forEach(i => {
+      const key = i.name.toLowerCase().trim();
+      if (!map[key]) map[key] = { name: i.name, requests: [] };
+      const label = i.qty ? `${i.qty}${i.unit ? ' ' + i.unit : ''} (${o.restaurant})` : o.restaurant;
+      map[key].requests.push(label);
+    });
+  });
+
+  const sorted = Object.keys(map).sort();
+  el.innerHTML = `<div class="shop-list">${sorted.map(key => {
+    const item = map[key];
+    const id = 'chk_' + key.replace(/\W+/g, '_');
+    const checked = checkStates[id] ? 'checked' : '';
+    return `<div class="shop-item${checked ? ' done' : ''}">
+      <input type="checkbox" class="shop-check" id="${id}" ${checked} onchange="toggleCheck('${id}', this)" />
+      <label class="shop-name${checked ? ' checked' : ''}" for="${id}">${item.name}</label>
+      <div class="shop-detail">${item.requests.join('<br>')}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function toggleCheck(id, el) {
+  checkStates[id] = el.checked;
+  localStorage.setItem('maz_checks', JSON.stringify(checkStates));
+  const label = document.querySelector(`label[for="${id}"]`);
+  const row = el.closest('.shop-item');
+  if (label) label.classList.toggle('checked', el.checked);
+  if (row) row.classList.toggle('done', el.checked);
+}
+
+async function clearAll() {
+  if (!confirm('Delete all orders? This cannot be undone.')) return;
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/orders?id=gt.0`, {
+      method: 'DELETE',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    checkStates = {};
+    localStorage.removeItem('maz_checks');
+    allOrders = [];
+    renderStats();
+    renderOrders();
+    renderShopList();
+  } catch(e) { alert('Could not clear orders.'); }
+}
+
+function switchTab(tab) {
+  document.getElementById('view-orders').classList.toggle('active', tab === 'orders');
+  document.getElementById('view-shoplist').classList.toggle('active', tab === 'shoplist');
+  document.getElementById('tab-orders').classList.toggle('active', tab === 'orders');
+  document.getElementById('tab-shoplist').classList.toggle('active', tab === 'shoplist');
+}
+
+loadAll();
+setInterval(loadAll, 60000);
+</script>
+</body>
+</html>
